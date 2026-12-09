@@ -5948,13 +5948,14 @@ MonoBehaviour:
   crosshair: 1
   titleScreen: 1
   gameTitle: Star Striker
-  tagline: One small ship. One BIG problem.
-  story: 'A big enemy ship the size of a city is heading for your homeworld,
+  story: 'A big enemy ship the size of a city is heading for earth,
 
-    and you''re the last fighter left to stop it.'
-  objective: 'Survive the escort fleet, wave after wave.
+    and you''re the last fighter left to stop it.
 
-    Then chase down the big enemy ship and destroy it before it reaches home.'
+
+    destroy the enemy fleet and take down the enemy mothership core
+
+'
   controls: 'WASD / ARROWS   -   Move
 
     MOUSE   -   Aim
@@ -5964,10 +5965,7 @@ MonoBehaviour:
     SHIFT / SPACE   -   Dodge slide
 
     R   -   Restart        ESC   -   Quit'
-  tip: 'TIP: Enemies only fire once they''re on screen. Keep moving - standing still gets you hit.'
   startPrompt: Press SPACE to launch
-  playerLabel: HULL
-  bossName: THE BEHEMOTH
   accent: {r: 0.3, g: 0.85, b: 1, a: 1}
   menuBackground: {r: 0, g: 0, b: 0, a: 0.85}
   bossColor: {r: 1, g: 0.25, b: 0.2, a: 1}

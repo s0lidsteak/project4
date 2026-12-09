@@ -1,26 +1,59 @@
 using UnityEngine;
 
+// Top-down camera: follows the player, can zoom out (boss reveal) and shake.
+// Set the camera's Rotation to (90, 0, 0) in the Inspector.
 public class CameraFollow : MonoBehaviour {
-    public Transform target;
-    public Vector3 offset = new Vector3(0, 9, -12);
-    public float smooth = 5f;
-    public float deadZone = 4f;   // how far you can strafe before the camera follows
-    Vector3 anchor;
+    public static CameraFollow I;
 
-    void Start() { if (target) anchor = target.position; }
+    public Transform target;
+    public float height = 30f;
+    public float smooth = 6f;
+    public float zoomSpeed = 1.5f;
+
+    Camera cam;
+    float baseHeight, baseSize;
+    float zoom = 1f, targetZoom = 1f;
+    float shakeTime, shakeAmount;
+    Vector3 basePos;
+
+    void Awake() {
+        I = this;
+        cam = GetComponent<Camera>();
+        baseHeight = height;
+        if (cam) baseSize = cam.orthographicSize;
+        basePos = transform.position;
+    }
+
+    // factor 1 = normal view, 2 = twice as far out, etc.
+    public void ZoomOut(float factor) {
+        targetZoom = factor;
+    }
+
+    public void Shake(float amount, float duration) {
+        shakeAmount = Mathf.Max(shakeAmount, amount);
+        shakeTime = Mathf.Max(shakeTime, duration);
+    }
 
     void LateUpdate() {
-        if (!target) return;
+        zoom = Mathf.Lerp(zoom, targetZoom, zoomSpeed * Time.deltaTime);
 
-        // Keep the ship within the dead zone sideways; follow fully forward/back
-        Vector3 local = Quaternion.Inverse(target.rotation) * (target.position - anchor);
-        float x = Mathf.Clamp(local.x, -deadZone, deadZone);
-        anchor = target.position - target.rotation * new Vector3(x, 0, 0);
+        float h = baseHeight;
+        if (cam && cam.orthographic) cam.orthographicSize = baseSize * zoom;
+        else h = baseHeight * zoom;
 
-        Vector3 desiredPos = anchor + target.rotation * offset;
-        Quaternion desiredRot = Quaternion.LookRotation(anchor + target.forward * 5f - desiredPos);
+        if (target) {
+            Vector3 desired = new Vector3(target.position.x, h, target.position.z);
+            basePos = Vector3.Lerp(basePos, desired, smooth * Time.deltaTime);
+        }
 
-        transform.position = Vector3.Lerp(transform.position, desiredPos, smooth * Time.deltaTime);
-        transform.rotation = Quaternion.Slerp(transform.rotation, desiredRot, smooth * Time.deltaTime);
+        Vector3 shakeOffset = Vector3.zero;
+        if (shakeTime > 0) {
+            shakeTime -= Time.deltaTime;
+            shakeOffset = Random.insideUnitSphere * shakeAmount;
+            shakeOffset.y = 0;
+            if (shakeTime <= 0) shakeAmount = 0;
+        }
+
+        transform.position = basePos + shakeOffset;
     }
 }

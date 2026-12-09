@@ -97,25 +97,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   mode: 1
-  speed: 9
+  speed: 12
   acceleration: 20
   turnSpeed: 150
+  reactionSpeed: 1.5
   keepAwayDistance: 7
   keepAwayStrength: 3
   contactDamage: 1
   separationRadius: 4
   separationStrength: 1.5
-  orbitDistance: 12
-  orbitDistanceVariance: 3
-  switchDirectionEvery: {x: 3, y: 6}
+  hoverAreaX: {x: 0.12, y: 0.88}
+  hoverAreaY: {x: 0.55, y: 0.9}
+  holdTime: {x: 1.2, y: 2.5}
+  pressureChance: 0.3
   breakOffDistance: 22
   returnDistance: 26
   bulletPrefab: {fileID: 7667819677256443865, guid: 882b8c8e1b85ff44f8b1c61771f79c2f, type: 3}
   pattern: 0
-  fireRate: 1.5
+  fireRate: 1
   fireRange: 25
-  aimLead: 0.7
+  aimLead: 0.6
   aimSpread: 4
+  onlyShootOnScreen: 1
+  onScreenMargin: 0.05
   burstCount: 3
   burstInterval: 0.12
   spreadCount: 5

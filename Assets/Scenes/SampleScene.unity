@@ -3184,7 +3184,7 @@ MonoBehaviour:
   enemyPrefabs:
   - {fileID: 2965025966750026061, guid: 5ae74498c1c79964a9e12619e844caec, type: 3}
   boss: {fileID: 702558584}
-  waves: 02000000040000000600000008000000i
+  waves: 0200000004000000060000000800000009000000i
   spawnDelay: 1.5
   maxAliveAtOnce: 3
   startDelay: 2
@@ -5951,7 +5951,7 @@ MonoBehaviour:
   titleBody: 'Your fleet is gone. Only you remain.
 
 
-    Defeat the enemy fleet and destory the enemy mother ship.'
+    Defeat the enemy fleet and destory the enemy mother ship core at its center.'
   controlsText: WASD  Move     MOUSE  Aim     LEFT CLICK  Fire     SHIFT / SPACE  Dodge
   startPrompt: Press SPACE to launch
   playerLabel: HULL

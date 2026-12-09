@@ -16,22 +16,35 @@ public class AutoHUD : MonoBehaviour {
     public bool crosshair = true;
     public bool titleScreen = true;
 
-    [Header("Title Screen")]
-    public string gameTitle = "GNAT";
-    [TextArea(3, 8)] public string titleBody =
-        "The Behemoth has devoured three worlds.\nYour fleet is gone. Only you remain.\n\nIts guns were built for battleships -\nnot for something this small.";
-    [TextArea(2, 4)] public string controlsText =
-        "WASD  Move     MOUSE  Aim     LEFT CLICK  Fire     SHIFT / SPACE  Dodge";
-    public string startPrompt = "Press SPACE to launch";
+    [Header("Start Menu")]
+    public string gameTitle = "STAR STRIKER";
+    public string tagline = "One small ship. One BIG problem.";
+    [TextArea(2, 6)] public string story =
+        "A big enemy ship the size of a city is heading for your homeworld,\nand you're the last fighter left to stop it.";
+    [TextArea(2, 6)] public string objective =
+        "Survive the escort fleet, wave after wave.\n" +
+        "Then chase down the big enemy ship and destroy it before it reaches home.";
+    [TextArea(4, 10)] public string controls =
+        "WASD / ARROWS   -   Move\n" +
+        "MOUSE   -   Aim\n" +
+        "LEFT CLICK (hold)   -   Fire\n" +
+        "SHIFT / SPACE   -   Dodge slide\n" +
+        "R   -   Restart        ESC   -   Quit";
+    [TextArea(1, 3)] public string tip =
+        "TIP: Enemies only fire once they're on screen. Keep moving - standing still gets you hit.";
+    public string startPrompt = "PRESS SPACE TO LAUNCH";
 
     [Header("Look")]
     public string playerLabel = "HULL";
-    public string bossName = "THE DUEL STRIKER";
+    public string bossName = "ENEMY MOTHERSHIP";
     public Color accent = new Color(0.3f, 0.85f, 1f);
+    public Color menuBackground = new Color(0f, 0f, 0f, 0.85f);   // start menu overlay (alpha = see-through amount)
     public Color bossColor = new Color(1f, 0.25f, 0.2f);
 
     Sprite whiteSprite, crosshairSprite;
     Transform root;
+    TextMeshProUGUI promptText;
+    GameObject titlePanelObj;
 
     void Awake() {
         whiteSprite = MakeSquareSprite();
@@ -52,13 +65,18 @@ public class AutoHUD : MonoBehaviour {
                                           new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(1400, 320));
         }
 
-        // Player health bar (top-left, under the score)
-        if (playerHealthBar && pc) {
-            Health ph = pc.GetComponent<Health>();
+        // Player health bar (top-left, under the score) - tracks the object tagged "Player"
+        if (playerHealthBar) {
+            GameObject playerObj = GameObject.FindWithTag("Player");
+            Health ph = playerObj ? playerObj.GetComponent<Health>() : null;
+            if (!ph && pc) ph = pc.GetComponent<Health>();
+            if (ph) Debug.Log("AutoHUD: player health bar is tracking '" + ph.gameObject.name + "' (Max HP " + ph.maxHP + ")");
+            else Debug.LogWarning("AutoHUD: no Health found on the object tagged Player - no player health bar.");
             if (ph) {
                 HealthBar bar = MakeBar("PlayerHealthBar", new Vector2(0, 1), new Vector2(30, -85),
                                         new Vector2(320, 22), Color.green, playerLabel);
                 bar.target = ph;
+                bar.trackPlayer = true;
                 bar.useColorGradient = true;
             }
         }
@@ -80,27 +98,71 @@ public class AutoHUD : MonoBehaviour {
             c.gameObject.AddComponent<Crosshair>();
         }
 
-        // Title screen (GameManager shows it and waits for SPACE)
+        // Start menu (GameManager shows it and waits for SPACE)
         if (titleScreen && gm && !gm.titlePanel) {
-            Image panel = MakeImage("TitlePanel", root, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.88f));
-            Stretch(panel.rectTransform);
-            Transform p = panel.transform;
-            TextMeshProUGUI title = MakeText("Title", p, gameTitle, 120, TextAlignmentOptions.Center,
-                                             new Vector2(0.5f, 0.5f), new Vector2(0, 280), new Vector2(1400, 160));
-            title.color = accent;
-            title.fontStyle = FontStyles.Bold;
-            MakeText("Tagline", p, "One small ship. One BIG problem.", 34, TextAlignmentOptions.Center,
-                     new Vector2(0.5f, 0.5f), new Vector2(0, 180), new Vector2(1400, 60));
-            MakeText("Story", p, titleBody, 30, TextAlignmentOptions.Center,
-                     new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(1400, 260));
-            TextMeshProUGUI controls = MakeText("Controls", p, controlsText, 24, TextAlignmentOptions.Center,
-                     new Vector2(0.5f, 0.5f), new Vector2(0, -170), new Vector2(1600, 100));
-            controls.color = new Color(0.8f, 0.8f, 0.8f);
-            TextMeshProUGUI prompt = MakeText("Prompt", p, startPrompt, 40, TextAlignmentOptions.Center,
-                     new Vector2(0.5f, 0.5f), new Vector2(0, -300), new Vector2(1400, 70));
-            prompt.color = Color.yellow;
-            gm.titlePanel = panel.gameObject;
+            BuildStartMenu(gm);
         }
+    }
+
+    void Update() {
+        // Blink the "press space" prompt (uses real time, because the game is paused on the title screen)
+        if (promptText && titlePanelObj && titlePanelObj.activeInHierarchy) {
+            Color c = promptText.color;
+            c.a = 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f));
+            promptText.color = c;
+        }
+    }
+
+    void BuildStartMenu(GameManager gm) {
+        Image panel = MakeImage("StartMenu", root, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, menuBackground);
+        Stretch(panel.rectTransform);
+        Transform p = panel.transform;
+        Vector2 mid = new Vector2(0.5f, 0.5f);
+
+        // Title + tagline
+        TextMeshProUGUI title = MakeText("Title", p, gameTitle, 140, TextAlignmentOptions.Center, mid, new Vector2(0, 390), new Vector2(1600, 170));
+        title.color = accent;
+        title.fontStyle = FontStyles.Bold;
+        TextMeshProUGUI tag = MakeText("Tagline", p, tagline, 36, TextAlignmentOptions.Center, mid, new Vector2(0, 295), new Vector2(1600, 60));
+        tag.fontStyle = FontStyles.Italic;
+
+        // Story
+        TextMeshProUGUI st = MakeText("Story", p, story, 26, TextAlignmentOptions.Center, mid, new Vector2(0, 205), new Vector2(1500, 100));
+        st.color = new Color(0.85f, 0.85f, 0.9f);
+
+        // Divider
+        MakeImage("Divider", p, mid, new Vector2(0, 140), new Vector2(900, 3), new Color(accent.r, accent.g, accent.b, 0.6f));
+
+        // Objective (left) and Controls (right)
+        Section(p, "OBJECTIVE", objective, new Vector2(-420, 40), new Vector2(700, 230), 28);
+        Section(p, "CONTROLS", controls, new Vector2(400, 40), new Vector2(820, 300), 26);
+
+        // Tip
+        TextMeshProUGUI tipText = MakeText("Tip", p, tip, 24, TextAlignmentOptions.Center, mid, new Vector2(0, -250), new Vector2(1600, 50));
+        tipText.color = new Color(1f, 0.85f, 0.3f);
+
+        // Blinking start prompt
+        promptText = MakeText("Prompt", p, startPrompt, 48, TextAlignmentOptions.Center, mid, new Vector2(0, -360), new Vector2(1400, 80));
+        promptText.fontStyle = FontStyles.Bold;
+
+        titlePanelObj = panel.gameObject;
+        gm.titlePanel = titlePanelObj;
+    }
+
+    // A heading + body block, top-aligned so the two columns line up
+    void Section(Transform parent, string heading, string body, Vector2 pos, Vector2 size, float bodySize) {
+        RectTransform box = MakeRect(heading + "Section", parent, new Vector2(0.5f, 0.5f), pos, size);
+        box.pivot = new Vector2(0.5f, 1f);
+        box.anchoredPosition = pos + new Vector2(0, size.y / 2f);
+
+        TextMeshProUGUI h = MakeText("Heading", box, heading, 34, TextAlignmentOptions.Top,
+                                     new Vector2(0.5f, 1f), new Vector2(0, 0), new Vector2(size.x, 50));
+        h.color = accent;
+        h.fontStyle = FontStyles.Bold;
+
+        TextMeshProUGUI b = MakeText("Body", box, body, bodySize, TextAlignmentOptions.Top,
+                                     new Vector2(0.5f, 1f), new Vector2(0, -55), new Vector2(size.x, size.y - 55));
+        b.lineSpacing = 18f;
     }
 
     // ---------------- Builders ----------------
@@ -112,7 +174,7 @@ public class AutoHUD : MonoBehaviour {
         CanvasScaler s = go.AddComponent<CanvasScaler>();
         s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         s.referenceResolution = new Vector2(1920, 1080);
-        s.matchWidthOrHeight = 0.5f;
+        s.screenMatchMode = CanvasScaler.ScreenMatchMode.Shrink;   // the whole 1920x1080 layout always fits on screen
         go.AddComponent<GraphicRaycaster>();
         return c;
     }

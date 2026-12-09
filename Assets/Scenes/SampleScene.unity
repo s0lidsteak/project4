@@ -5948,15 +5948,28 @@ MonoBehaviour:
   crosshair: 1
   titleScreen: 1
   gameTitle: Star Striker
-  titleBody: 'Your fleet is gone. Only you remain.
+  tagline: One small ship. One BIG problem.
+  story: 'A big enemy ship the size of a city is heading for your homeworld,
 
+    and you''re the last fighter left to stop it.'
+  objective: 'Survive the escort fleet, wave after wave.
 
-    Defeat the enemy fleet and destory the enemy mother ship core at its center.'
-  controlsText: WASD  Move     MOUSE  Aim     LEFT CLICK  Fire     SHIFT / SPACE  Dodge
+    Then chase down the big enemy ship and destroy it before it reaches home.'
+  controls: 'WASD / ARROWS   -   Move
+
+    MOUSE   -   Aim
+
+    LEFT CLICK (hold)   -   Fire
+
+    SHIFT / SPACE   -   Dodge slide
+
+    R   -   Restart        ESC   -   Quit'
+  tip: 'TIP: Enemies only fire once they''re on screen. Keep moving - standing still gets you hit.'
   startPrompt: Press SPACE to launch
   playerLabel: HULL
   bossName: THE BEHEMOTH
   accent: {r: 0.3, g: 0.85, b: 1, a: 1}
+  menuBackground: {r: 0, g: 0, b: 0, a: 0.85}
   bossColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!1001 &4477679010102289608
 PrefabInstance:
@@ -5981,6 +5994,14 @@ PrefabInstance:
     - target: {fileID: 2965025966750026061, guid: 5ae74498c1c79964a9e12619e844caec, type: 3}
       propertyPath: m_Name
       value: EnemyShip
+      objectReference: {fileID: 0}
+    - target: {fileID: 5090319708360675000, guid: 5ae74498c1c79964a9e12619e844caec, type: 3}
+      propertyPath: speed
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5090319708360675000, guid: 5ae74498c1c79964a9e12619e844caec, type: 3}
+      propertyPath: fireRate
+      value: 1.3
       objectReference: {fileID: 0}
     - target: {fileID: 7546318181372754268, guid: 5ae74498c1c79964a9e12619e844caec, type: 3}
       propertyPath: m_LocalPosition.x

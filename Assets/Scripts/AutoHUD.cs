@@ -57,15 +57,13 @@ public class AutoHUD : MonoBehaviour {
 
         // Score (top-left) + big center message
         if (scoreAndMessages && gm) {
-            if (!gm.scoreText)
-                gm.scoreText = MakeText("ScoreText", root, "Score: 0", 30, TextAlignmentOptions.TopLeft,
-                                        new Vector2(0, 1), new Vector2(30, -20), new Vector2(500, 45));
+            // (no score on screen)
             if (!gm.messageText)
                 gm.messageText = MakeText("MessageText", root, "", 54, TextAlignmentOptions.Center,
                                           new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(1400, 320));
         }
 
-        // Player health bar (top-left, under the score) - tracks the object tagged "Player"
+        // Player health bar (top-left) - tracks the object tagged "Player"
         if (playerHealthBar) {
             GameObject playerObj = GameObject.FindWithTag("Player");
             Health ph = playerObj ? playerObj.GetComponent<Health>() : null;
@@ -73,7 +71,7 @@ public class AutoHUD : MonoBehaviour {
             if (ph) Debug.Log("AutoHUD: player health bar is tracking '" + ph.gameObject.name + "' (Max HP " + ph.maxHP + ")");
             else Debug.LogWarning("AutoHUD: no Health found on the object tagged Player - no player health bar.");
             if (ph) {
-                HealthBar bar = MakeBar("PlayerHealthBar", new Vector2(0, 1), new Vector2(30, -85),
+                HealthBar bar = MakeBar("PlayerHealthBar", new Vector2(0, 1), new Vector2(30, -30),
                                         new Vector2(320, 22), Color.green, playerLabel);
                 bar.target = ph;
                 bar.trackPlayer = true;
@@ -83,7 +81,7 @@ public class AutoHUD : MonoBehaviour {
 
         // Boss health bar (top-center, hidden until the shield drops)
         if (bossHealthBar && boss && boss.core && !boss.bossHealthBar) {
-            HealthBar bar = MakeBar("BossHealthBar", new Vector2(0.5f, 1), new Vector2(0, -55),
+            HealthBar bar = MakeBar("BossHealthBar", new Vector2(0.5f, 1), new Vector2(0, -30),
                                     new Vector2(800, 28), bossColor, bossName);
             bar.target = boss.core;
             bar.useColorGradient = false;
@@ -183,11 +181,6 @@ public class AutoHUD : MonoBehaviour {
         Image bg = MakeImage(name, root, anchor, pos, size, new Color(0, 0, 0, 0.75f));
         Image trail = MakeFilled("DamageTrail", bg.rectTransform, new Color(1f, 1f, 1f, 0.6f));
         Image fill = MakeFilled("Fill", bg.rectTransform, fillColor);
-
-        if (!string.IsNullOrEmpty(label)) {
-            MakeText("Label", bg.rectTransform, label, 18, anchor.x > 0.4f ? TextAlignmentOptions.Bottom : TextAlignmentOptions.BottomLeft,
-                     new Vector2(anchor.x > 0.4f ? 0.5f : 0f, 1f), new Vector2(0, 24), new Vector2(size.x, 26));
-        }
 
         HealthBar bar = bg.gameObject.AddComponent<HealthBar>();
         bar.fill = fill;
